@@ -9,13 +9,13 @@ Copy-paste into your AI agent:
 ```text
 Use the Vogatech MCP tools to find Shopify DTC brands worth pitching a growth agency service.
 
-Step 1: Run `vogatech_shopify-store-tech-enricher` on a list of 50 Shopify store domains in my niche (or use its discovery mode). Keep stores with:
+Step 1: Run `vogatech--shopify-store-tech-enricher` on a list of 50 Shopify store domains in my niche (or use its discovery mode). Keep stores with:
   - hasPhysicalProducts: true
   - productCount between 10 and 5000
 
-Step 2: Run `vogatech_google-ads-transparency-api` for each surviving store domain. Keep only stores running active Google Ads in the last 30 days, and capture the top 3 ad copies.
+Step 2: Run `vogatech--google-ads-transparency-api` for each surviving store domain. Keep only stores running active Google Ads in the last 30 days, and capture the top 3 ad copies.
 
-Step 3: Run `vogatech_b2b-domain-contact-enricher` on the surviving stores to get verified MX and contact patterns.
+Step 3: Run `vogatech--b2b-domain-contact-enricher` on the surviving stores to get verified MX and contact patterns.
 
 Step 4: Output a table: store domain, product count, active ads (yes/no), top ad copy, contact pattern, and a pitch angle ("they sell 200 SKUs but their ads mention discounts only - pitch CRO").
 

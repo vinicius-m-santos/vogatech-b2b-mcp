@@ -9,7 +9,7 @@ Copy-paste into your AI agent:
 ```text
 Use the Vogatech MCP tools to build a list of US dental clinics for outreach.
 
-Step 1: Run `vogatech_us-medical-dental-npi-leads` with:
+Step 1: Run `vogatech--us-medical-dental-npi-leads` with:
   - states: ["FL", "TX", "CA"]
   - taxonomyFilter: dental clinics only
   - maxTotalResults: 300

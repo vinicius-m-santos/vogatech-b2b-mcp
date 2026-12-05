@@ -9,7 +9,7 @@ Copy-paste into your AI agent:
 ```text
 Use the Vogatech MCP tools to build a home-services demand report for my territory.
 
-Step 1: Run `vogatech_us-building-solar-roofing-permits` with:
+Step 1: Run `vogatech--us-building-solar-roofing-permits` with:
   - metros: ["austin_tx", "chicago_il"]
   - tradeFilter: "solar_and_battery"
   - minValuationUsd: 20000
@@ -18,9 +18,9 @@ Step 1: Run `vogatech_us-building-solar-roofing-permits` with:
 
 Step 2: Extract the contractorCompany and contractorPhone from each permit; count permits per contractor to find the busiest installers in the metro.
 
-Step 3: Run `vogatech_us-contractor-licenses-bonds` for the same states with tradeCategory "hvac_air_conditioning" and expiringWithinDays: 90. These are contractors whose licenses expire soon - they need insurance, tools, and software renewals now.
+Step 3: Run `vogatech--us-contractor-licenses-bonds` for the same states with tradeCategory "hvac_air_conditioning" and expiringWithinDays: 90. These are contractors whose licenses expire soon - they need insurance, tools, and software renewals now.
 
-Step 4: For the top 20 contractor companies from both steps, run `vogatech_b2b-domain-contact-enricher` on their domains to get contact patterns.
+Step 4: For the top 20 contractor companies from both steps, run `vogatech--b2b-domain-contact-enricher` on their domains to get contact patterns.
 
 Step 5: Output three tables: (1) permit demand by ZIP with contractor names and phones, (2) busiest contractors ranked, (3) expiring-license leads with daysUntilExpiration. Add a 5-line executive summary.
 ```

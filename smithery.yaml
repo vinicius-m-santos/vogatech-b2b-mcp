@@ -14,5 +14,6 @@ startCommand:
     jsFunction: |-
       (config) => ({
         command: 'npx',
-        args: ['-y', 'mcp-remote', `https://mcp.apify.com/?token=${config.apifyToken}&actors=vogatech~app-store-google-play-reviews,vogatech~google-ads-transparency-api,vogatech~b2b-domain-contact-enricher,vogatech~ats-jobs-hiring-signals-api,vogatech~shopify-store-tech-enricher,vogatech~us-medical-dental-npi-leads,vogatech~sec-form-d-funded-startups,vogatech~us-building-solar-roofing-permits,vogatech~us-contractor-licenses-bonds,vogatech~us-gov-contract-winners-leads`]
+        args: ['-y', '@apify/actors-mcp-server', '--tools', 'vogatech/app-store-google-play-reviews,vogatech/google-ads-transparency-api,vogatech/b2b-domain-contact-enricher,vogatech/ats-jobs-hiring-signals-api,vogatech/shopify-store-tech-enricher,vogatech/us-medical-dental-npi-leads,vogatech/sec-form-d-funded-startups,vogatech/us-building-solar-roofing-permits,vogatech/us-contractor-licenses-bonds,vogatech/us-gov-contract-winners-leads'],
+        env: { APIFY_TOKEN: config.apifyToken }
       })

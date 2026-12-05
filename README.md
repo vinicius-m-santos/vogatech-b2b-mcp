@@ -35,7 +35,10 @@ Create `.vscode/mcp.json` in your workspace:
   "servers": {
     "vogatech-b2b": {
       "type": "http",
-      "url": "https://mcp.apify.com/?token=YOUR_APIFY_TOKEN&actors=vogatech~app-store-google-play-reviews,vogatech~google-ads-transparency-api,vogatech~b2b-domain-contact-enricher,vogatech~ats-jobs-hiring-signals-api,vogatech~shopify-store-tech-enricher,vogatech~us-medical-dental-npi-leads,vogatech~sec-form-d-funded-startups,vogatech~us-building-solar-roofing-permits,vogatech~us-contractor-licenses-bonds,vogatech~us-gov-contract-winners-leads"
+      "url": "https://mcp.apify.com?tools=vogatech/app-store-google-play-reviews,vogatech/google-ads-transparency-api,vogatech/b2b-domain-contact-enricher,vogatech/ats-jobs-hiring-signals-api,vogatech/shopify-store-tech-enricher,vogatech/us-medical-dental-npi-leads,vogatech/sec-form-d-funded-startups,vogatech/us-building-solar-roofing-permits,vogatech/us-contractor-licenses-bonds,vogatech/us-gov-contract-winners-leads",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_TOKEN"
+      }
     }
   }
 }
@@ -44,10 +47,11 @@ Create `.vscode/mcp.json` in your workspace:
 ### Windsurf
 Copy [`configs/windsurf.json`](./configs/windsurf.json) into `~/.codeium/windsurf/mcp_config.json`, replace the token, and restart Windsurf.
 
-The shared MCP endpoint used everywhere:
+### Prefer OAuth? No token at all
+Connect your client to `https://mcp.apify.com` and approve the Apify login in the browser on first use. The full suite preloads with:
 
 ```text
-https://mcp.apify.com/?token=YOUR_APIFY_TOKEN&actors=vogatech~app-store-google-play-reviews,vogatech~google-ads-transparency-api,vogatech~b2b-domain-contact-enricher,vogatech~ats-jobs-hiring-signals-api,vogatech~shopify-store-tech-enricher,vogatech~us-medical-dental-npi-leads,vogatech~sec-form-d-funded-startups,vogatech~us-building-solar-roofing-permits,vogatech~us-contractor-licenses-bonds,vogatech~us-gov-contract-winners-leads
+https://mcp.apify.com?tools=vogatech/app-store-google-play-reviews,vogatech/google-ads-transparency-api,vogatech/b2b-domain-contact-enricher,vogatech/ats-jobs-hiring-signals-api,vogatech/shopify-store-tech-enricher,vogatech/us-medical-dental-npi-leads,vogatech/sec-form-d-funded-startups,vogatech/us-building-solar-roofing-permits,vogatech/us-contractor-licenses-bonds,vogatech/us-gov-contract-winners-leads
 ```
 
 ---
@@ -56,16 +60,16 @@ https://mcp.apify.com/?token=YOUR_APIFY_TOKEN&actors=vogatech~app-store-google-p
 
 | # | MCP tool | What it returns | Source | Price / row |
 |---|---|---|---|---|
-| 1 | `vogatech_app-store-google-play-reviews` | App Store + Google Play reviews, ratings, dates, versions | iTunes RSS + Google Play | $0.001 |
-| 2 | `vogatech_google-ads-transparency-api` | Who is running Google Ads, ad copy, advertiser IDs | Google Ads Transparency RPC | $0.0015 |
-| 3 | `vogatech_b2b-domain-contact-enricher` | Verified MX domains, contact patterns, company signals from a domain | HTTP + DNS MX | $0.0025 |
-| 4 | `vogatech_ats-jobs-hiring-signals-api` | Open roles, hiring momentum, remote flags | Greenhouse, Lever, Ashby, SmartRecruiters | $0.0015 |
-| 5 | `vogatech_shopify-store-tech-enricher` | Shopify store app stack, product counts, SKU coverage | Shopify Storefront JSON | $0.002 |
-| 6 | `vogatech_us-medical-dental-npi-leads` | US clinics, providers, authorized official names and phones | CMS NPPES (official) | $0.002 |
-| 7 | `vogatech_sec-form-d-funded-startups` | Newly funded startups, founders/executives, deal terms | US SEC EDGAR Form D | $0.003 |
-| 8 | `vogatech_us-building-solar-roofing-permits` | Building/solar/roofing/HVAC permits across 6 metros, contractor + owner names and phones | Socrata (Austin, Chicago, SF, NYC, Seattle, LA) | $0.0025 |
-| 9 | `vogatech_us-contractor-licenses-bonds` | Licensed contractors in TX/WA, owners, phones, expiring licenses | Texas TDLR + WA L&I | $0.0025 |
-| 10 | `vogatech_us-gov-contract-winners-leads` | Companies that just won federal contracts ($50k–$25M), agencies, NAICS, deal tiers | USAspending.gov (official) | $0.0025 |
+| 1 | `vogatech--app-store-google-play-reviews` | App Store + Google Play reviews, ratings, dates, versions | iTunes RSS + Google Play | $0.001 |
+| 2 | `vogatech--google-ads-transparency-api` | Who is running Google Ads, ad copy, advertiser IDs | Google Ads Transparency RPC | $0.0015 |
+| 3 | `vogatech--b2b-domain-contact-enricher` | Verified MX domains, contact patterns, company signals from a domain | HTTP + DNS MX | $0.0025 |
+| 4 | `vogatech--ats-jobs-hiring-signals-api` | Open roles, hiring momentum, remote flags | Greenhouse, Lever, Ashby, SmartRecruiters | $0.0015 |
+| 5 | `vogatech--shopify-store-tech-enricher` | Shopify store app stack, product counts, SKU coverage | Shopify Storefront JSON | $0.002 |
+| 6 | `vogatech--us-medical-dental-npi-leads` | US clinics, providers, authorized official names and phones | CMS NPPES (official) | $0.002 |
+| 7 | `vogatech--sec-form-d-funded-startups` | Newly funded startups, founders/executives, deal terms | US SEC EDGAR Form D | $0.003 |
+| 8 | `vogatech--us-building-solar-roofing-permits` | Building/solar/roofing/HVAC permits across 6 metros, contractor + owner names and phones | Socrata (Austin, Chicago, SF, NYC, Seattle, LA) | $0.0025 |
+| 9 | `vogatech--us-contractor-licenses-bonds` | Licensed contractors in TX/WA, owners, phones, expiring licenses | Texas TDLR + WA L&I | $0.0025 |
+| 10 | `vogatech--us-gov-contract-winners-leads` | Companies that just won federal contracts ($50k–$25M), agencies, NAICS, deal tiers | USAspending.gov (official) | $0.0025 |
 
 Full listings: [apify.com/vogatech](https://apify.com/vogatech)
 
