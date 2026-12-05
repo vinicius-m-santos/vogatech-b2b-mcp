@@ -2,7 +2,7 @@
   "name": "vogatech-b2b-mcp",
   "description": "Vogatech B2B Revenue & Market Intelligence MCP Suite - 10 live US data APIs for AI agents: newly funded startups (SEC Form D), federal contract winners (USAspending), licensed contractors, building permits, NPI healthcare leads, Shopify tech stacks, Google Ads transparency, ATS hiring signals, app reviews, and B2B contact enrichment. Pure HTTP, zero proxies, pay-per-event pricing.",
   "vendor": "Vogatech",
-  "sourceUrl": "https://github.com/vogatech/vogatech-b2b-mcp",
+  "sourceUrl": "https://github.com/vinicius-m-santos/vogatech-b2b-mcp",
   "homepage": "https://apify.com/vogatech",
   "license": "MIT",
   "runtime": "node",
