@@ -1,8 +1,18 @@
 # Vogatech B2B Revenue & Market Intelligence MCP Suite
 
+[![Vogatech B2B MCP server](https://glama.ai/mcp/servers/vinicius-m-santos/vogatech-b2b-mcp/badges/score.svg)](https://glama.ai/mcp/servers/vinicius-m-santos/vogatech-b2b-mcp)
+
 **10 live US data APIs for AI agents.** One-click MCP setup for Claude Desktop, Cursor, VS Code Copilot, and Windsurf. No scraping, no proxies, no API keys beyond a free Apify token.
 
 Every tool pulls from an official public source (SEC, USAspending, Socrata municipal portals, CMS NPPES, Google Ads Transparency, and more), charges pay-per-event at **$0.001–$0.003 per row**, and runs on pure HTTP with zero proxy cost.
+
+---
+
+## Try it on Glama
+
+Browse the tools, check the quality score, and test the server online before installing it:
+
+- **[Vogatech B2B suite on Glama](https://glama.ai/mcp/servers/vinicius-m-santos/vogatech-b2b-mcp)** — see every tool's input schema and run it live with [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ---
 
