@@ -7,7 +7,7 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [-640, 220]
+      "position": [-640, 160]
     },
     {
       "parameters": {
@@ -15,36 +15,30 @@
           "assignments": [
             {
               "id": "d3a0e300-9f3e-4c4a-9d0a-300000000002",
-              "name": "APIFY_TOKEN",
-              "value": "YOUR_APIFY_TOKEN",
-              "type": "string"
-            },
-            {
-              "id": "d3a0e300-9f3e-4c4a-9d0a-300000000003",
               "name": "SPECIALTY",
               "value": "dentistry",
               "type": "string"
             },
             {
-              "id": "d3a0e300-9f3e-4c4a-9d0a-300000000004",
+              "id": "d3a0e300-9f3e-4c4a-9d0a-300000000003",
               "name": "STATES",
               "value": "FL, TX, CA",
               "type": "string"
             },
             {
-              "id": "d3a0e300-9f3e-4c4a-9d0a-300000000005",
+              "id": "d3a0e300-9f3e-4c4a-9d0a-300000000004",
               "name": "CITIES",
               "value": "Miami, Austin, Los Angeles",
               "type": "string"
             },
             {
-              "id": "d3a0e300-9f3e-4c4a-9d0a-300000000006",
+              "id": "d3a0e300-9f3e-4c4a-9d0a-300000000005",
               "name": "NEWLY_REGISTERED_DAYS",
               "value": 90,
               "type": "number"
             },
             {
-              "id": "d3a0e300-9f3e-4c4a-9d0a-300000000007",
+              "id": "d3a0e300-9f3e-4c4a-9d0a-300000000006",
               "name": "MAX_RESULTS",
               "value": 150,
               "type": "number"
@@ -53,36 +47,44 @@
         },
         "options": {}
       },
-      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000008",
-      "name": "1. Set APIFY Token & Filters",
+      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000007",
+      "name": "1. Set Clinic Filters",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [-360, 220]
+      "position": [-360, 160]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://api.apify.com/v2/acts/vogatech~us-medical-dental-npi-leads/run-sync-get-dataset-items?token={{ $json.APIFY_TOKEN }}",
+        "url": "=https://api.apify.com/v2/acts/vogatech~us-medical-dental-npi-leads/run-sync-get-dataset-items",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ entityType: 'clinics_npi2', specialtyPreset: $json.SPECIALTY, states: $json.STATES.split(',').map((s) => s.trim()).filter((s) => s !== ''), cities: $json.CITIES.split(',').map((s) => s.trim()).filter((s) => s !== ''), requireAuthorizedOfficial: true, newlyRegisteredWithinDays: $json.NEWLY_REGISTERED_DAYS, maxTotalResults: $json.MAX_RESULTS }) }}",
         "options": {}
       },
-      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000009",
+      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000008",
       "name": "2. NPI Clinic & Owner Leads",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [-80, 220]
+      "position": [-80, 160],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "d3a0e300-9f3e-4c4a-9d0a-3000000000aa",
+          "name": "Apify API"
+        }
+      }
     },
     {
       "parameters": {
         "jsCode": "// Flatten NPI records into an outreach-ready table with the owner's direct phone.\nconst rows = $input.all().map((item) => item.json);\n\nreturn rows.map((r) => ({\n  json: {\n    Clinic: r.organizationName ?? r.dbaName ?? '',\n    Specialty: r.primarySpecialty ?? '',\n    Owner: r.authorizedOfficialName ?? '',\n    OwnerTitle: r.authorizedOfficialTitle ?? '',\n    OwnerPhone: r.authorizedOfficialPhone ?? '',\n    ClinicPhone: r.practicePhone ?? '',\n    DirectDiffPhone: r.hasDirectDiffPhone === true ? 'yes' : '',\n    Address: r.practiceAddress ?? '',\n    AgeYears: r.practiceAgeYears ?? '',\n    NewlyOpened: r.isNewlyOpened === true ? 'yes' : '',\n    Registered: r.enumerationDate ?? '',\n    NPI: r.npi ?? '',\n  },\n}));"
       },
-      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000010",
+      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000009",
       "name": "3. Build Outreach Table",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [200, 220]
+      "position": [200, 160]
     },
     {
       "parameters": {
@@ -99,18 +101,83 @@
         },
         "options": {}
       },
-      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000011",
+      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000010",
       "name": "4. Google Sheets - Append",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [480, 220]
+      "position": [480, 160]
+    },
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow helps marketing agencies, equipment vendors and staffing firms build outreach lists of US dental and medical clinics. It pulls organization records from the official federal NPI registry, filtered by specialty, state, city and registration date. Every row includes the authorized official's direct name, title and phone - not the front desk - plus the practice address, phone, age and whether the clinic recently opened. The result is a flat, CSV-ready table that appends to Google Sheets.\n\n### Setup\nCreate a free Apify account and generate an API token at console.apify.com/settings/integrations. In n8n, create an HTTP Header Auth credential named \"Apify API\" with header name Authorization and value \"Bearer <your-token>\". Set your specialty, states, cities and result limit in the \"1. Set Clinic Filters\" node. Connect your Google Sheets credential and set the spreadsheet URL in the last node, or read the output of node 3 directly. Run the workflow and verify the OwnerPhone column.\n\n### Customization\nSwitch SPECIALTY to dermatology_aesthetics, chiropractic or urgent_care to target other niches. Set NEWLY_REGISTERED_DAYS to 0 to include every clinic regardless of registration date. Add more states and cities to scale the list.",
+        "height": 520,
+        "width": 420,
+        "color": 3
+      },
+      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000011",
+      "name": "Overview - Clinic Owner Outreach",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-680, -220]
+    },
+    {
+      "parameters": {
+        "content": "## Pull registry records\nFetch NPI-2 clinic records from the federal registry.",
+        "height": 120,
+        "width": 340,
+        "color": 4
+      },
+      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000012",
+      "name": "Section - Pull registry records",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-400, 340]
+    },
+    {
+      "parameters": {
+        "content": "## Flatten the leads\nBuild the outreach table with owner names and direct phones.",
+        "height": 120,
+        "width": 300,
+        "color": 4
+      },
+      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000013",
+      "name": "Section - Flatten the leads",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 340]
+    },
+    {
+      "parameters": {
+        "content": "## Deliver the list\nAppend the outreach table to Google Sheets.",
+        "height": 120,
+        "width": 300,
+        "color": 4
+      },
+      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000014",
+      "name": "Section - Deliver the list",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [460, 340]
+    },
+    {
+      "parameters": {
+        "content": "Replace YOUR_SHEET_ID with your own spreadsheet URL before running this node.",
+        "height": 100,
+        "width": 300,
+        "color": 5
+      },
+      "id": "d3a0e300-9f3e-4c4a-9d0a-300000000015",
+      "name": "Warning - Replace sheet URL",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [460, 420]
     }
   ],
   "connections": {
     "Manual Trigger": {
-      "main": [[{ "node": "1. Set APIFY Token & Filters", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "1. Set Clinic Filters", "type": "main", "index": 0 }]]
     },
-    "1. Set APIFY Token & Filters": {
+    "1. Set Clinic Filters": {
       "main": [[{ "node": "2. NPI Clinic & Owner Leads", "type": "main", "index": 0 }]]
     },
     "2. NPI Clinic & Owner Leads": {
