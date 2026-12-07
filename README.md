@@ -87,6 +87,16 @@ Each recipe combines 3+ tools into one end-to-end B2B workflow. Full copy-paste 
 
 ---
 
+## n8n templates
+
+Import-ready n8n workflows in [`n8n-templates/`](./n8n-templates/) — each one needs only your Apify token and a Google Sheet:
+
+1. **[Newly Funded Startup Outbound Pipeline](./n8n-templates/vogatech-funded-startup-outbound.json)** — SEC Form D → rank by amount sold → B2B contact enricher → Google Sheets.
+2. **[Shopify Agency Lead Qualifier](./n8n-templates/vogatech-shopify-agency-qualifier.json)** — Shopify tech stack → physical-product filter → Google Ads activity → Google Sheets.
+3. **[US Dental & Medical Clinic Owner Outreach](./n8n-templates/vogatech-clinic-owner-outreach.json)** — NPI registry → owner name + direct phone → Google Sheets.
+
+---
+
 ## How pricing works
 
 - **Pay per event**: your Apify account is charged only for rows the Actor returns (e.g. $0.003 per funded startup). No flat subscription for the MCP suite itself.

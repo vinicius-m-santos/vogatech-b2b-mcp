@@ -1,0 +1,173 @@
+{
+  "name": "Vogatech - Newly Funded Startup Outbound Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b1a0e100-7f1e-4a4a-9b0a-100000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-640, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1a0e100-7f1e-4a4a-9b0a-100000000002",
+              "name": "APIFY_TOKEN",
+              "value": "YOUR_APIFY_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "b1a0e100-7f1e-4a4a-9b0a-100000000003",
+              "name": "filedWithinDays",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "b1a0e100-7f1e-4a4a-9b0a-100000000004",
+              "name": "minAmountSoldUsd",
+              "value": 1000000,
+              "type": "number"
+            },
+            {
+              "id": "b1a0e100-7f1e-4a4a-9b0a-100000000005",
+              "name": "industryFilter",
+              "value": "tech_and_software",
+              "type": "string"
+            },
+            {
+              "id": "b1a0e100-7f1e-4a4a-9b0a-100000000006",
+              "name": "maxTotalResults",
+              "value": 25,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1a0e100-7f1e-4a4a-9b0a-100000000007",
+      "name": "1. Set APIFY Token & Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-360, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/vogatech~sec-form-d-funded-startups/run-sync-get-dataset-items?token={{ $json.APIFY_TOKEN }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filedWithinDays: $json.filedWithinDays, minAmountSoldUsd: $json.minAmountSoldUsd, industryFilter: $json.industryFilter, excludeInvestmentFunds: true, maxTotalResults: $json.maxTotalResults }) }}",
+        "options": {}
+      },
+      "id": "b1a0e100-7f1e-4a4a-9b0a-100000000008",
+      "name": "2. SEC Form D - Funded Startups",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-80, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rank the funded startups and derive a likely domain for contact enrichment.\nconst config = $('1. Set APIFY Token & Filters').first().json;\nconst rows = $input.all().map((item) => item.json);\nconst top = rows\n  .filter((r) => (r.totalAmountSoldUsd ?? 0) >= (config.minAmountSoldUsd ?? 0))\n  .sort((a, b) => (b.totalAmountSoldUsd ?? 0) - (a.totalAmountSoldUsd ?? 0))\n  .slice(0, 25);\n\nconst cleanName = (name = '') => name\n  .replace(/,?\\s*(inc|llc|ltd|l\\.p|corp|co|pllc|l\\.l\\.c|incorporated|corporation|company)\\.?$/i, '')\n  .replace(/[^a-z0-9]/gi, '')\n  .toLowerCase();\n\nconst founders = (r) => (r.executives ?? [])\n  .filter((e) => e.isFounder || e.isExecutive)\n  .slice(0, 3)\n  .map((e) => `${e.fullName}${e.title ? ` (${e.title})` : ''}`)\n  .join('; ');\n\nreturn top.map((r) => ({\n  json: {\n    APIFY_TOKEN: config.APIFY_TOKEN,\n    companyName: r.companyName,\n    amountSoldUsd: r.totalAmountSoldUsd,\n    founders: founders(r),\n    location: [r.city, r.state].filter(Boolean).join(', '),\n    filingUrl: r.filingUrl,\n    domainGuess: `${cleanName(r.companyName)}.com`,\n  },\n}));"
+      },
+      "id": "b1a0e100-7f1e-4a4a-9b0a-100000000009",
+      "name": "3. Rank & Derive Domains (Top 25)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [200, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/vogatech~b2b-domain-contact-enricher/run-sync-get-dataset-items?token={{ $json.APIFY_TOKEN }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ targets: [$json.domainGuess], maxPagesPerDomain: 3, maxTotalResults: 5 }) }}",
+        "options": {}
+      },
+      "id": "b1a0e100-7f1e-4a4a-9b0a-100000000010",
+      "name": "4. B2B Domain & Contact Enricher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge company signals with verified contact data, one row per company.\nconst enriched = $input.all().map((item) => item.json);\nconst companies = $('3. Rank & Derive Domains (Top 25)').all().map((item) => item.json);\n\nreturn companies.map((c, i) => {\n  const e = enriched[i] ?? {};\n  return {\n    json: {\n      Company: c.companyName,\n      AmountSoldUSD: c.amountSoldUsd,\n      Founders: c.founders,\n      Location: c.location,\n      Domain: c.domainGuess,\n      MX: e.hasValidMx === true ? 'yes' : e.hasValidMx === false ? 'no' : '',\n      PrimaryEmail: e.primaryEmail ?? '',\n      Emails: (e.emails ?? []).slice(0, 5).join('; '),\n      Phones: (e.phones ?? []).slice(0, 3).join('; '),\n      LinkedIn: e.linkedinCompanyUrl ?? '',\n      Status: e.status ?? '',\n      SECFiling: c.filingUrl,\n    },\n  };\n});"
+      },
+      "id": "b1a0e100-7f1e-4a4a-9b0a-100000000011",
+      "name": "5. Build Outbound Table",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 220]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Sheet1"
+        },
+        "options": {}
+      },
+      "id": "b1a0e100-7f1e-4a4a-9b0a-100000000012",
+      "name": "6. Google Sheets - Append",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1040, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/vogatech~ats-jobs-hiring-signals-api/run-sync-get-dataset-items?token={{ $json.APIFY_TOKEN }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mode: 'hiring_signals', targets: $json.ATS_BOARD_URLS, maxTotalResults: 25 }) }}",
+        "options": {}
+      },
+      "id": "b1a0e100-7f1e-4a4a-9b0a-100000000013",
+      "name": "3b. ATS Hiring Signals (optional)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [200, 460],
+      "disabled": true,
+      "notesInFlow": true,
+      "notes": "Optional step. To use it: add ATS_BOARD_URLS to node 1 (array of job board URLs like boards.greenhouse.io/company), enable this node, and connect it between node 3 and node 4."
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "1. Set APIFY Token & Filters", "type": "main", "index": 0 }]]
+    },
+    "1. Set APIFY Token & Filters": {
+      "main": [[{ "node": "2. SEC Form D - Funded Startups", "type": "main", "index": 0 }]]
+    },
+    "2. SEC Form D - Funded Startups": {
+      "main": [[{ "node": "3. Rank & Derive Domains (Top 25)", "type": "main", "index": 0 }]]
+    },
+    "3. Rank & Derive Domains (Top 25)": {
+      "main": [[{ "node": "4. B2B Domain & Contact Enricher", "type": "main", "index": 0 }]]
+    },
+    "4. B2B Domain & Contact Enricher": {
+      "main": [[{ "node": "5. Build Outbound Table", "type": "main", "index": 0 }]]
+    },
+    "5. Build Outbound Table": {
+      "main": [[{ "node": "6. Google Sheets - Append", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {}
+}

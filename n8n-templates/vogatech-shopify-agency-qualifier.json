@@ -1,0 +1,143 @@
+{
+  "name": "Vogatech - Shopify Agency Lead Qualifier",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c2a0e200-8f2e-4b4a-9c0a-200000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-640, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2a0e200-8f2e-4b4a-9c0a-200000000002",
+              "name": "APIFY_TOKEN",
+              "value": "YOUR_APIFY_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "c2a0e200-8f2e-4b4a-9c0a-200000000003",
+              "name": "TARGET_DOMAINS",
+              "value": "beardbrand.com, allbirds.com, gymshark.com",
+              "type": "string"
+            },
+            {
+              "id": "c2a0e200-8f2e-4b4a-9c0a-200000000004",
+              "name": "MAX_STORES",
+              "value": 20,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2a0e200-8f2e-4b4a-9c0a-200000000005",
+      "name": "1. Set APIFY Token & Store List",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-360, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/vogatech~shopify-store-tech-enricher/run-sync-get-dataset-items?token={{ $json.APIFY_TOKEN }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mode: 'store_intelligence', targets: $json.TARGET_DOMAINS.split(',').map((s) => s.trim()).filter((s) => s !== ''), maxTotalResults: $json.MAX_STORES }) }}",
+        "options": {}
+      },
+      "id": "c2a0e200-8f2e-4b4a-9c0a-200000000006",
+      "name": "2. Shopify Store Tech Enricher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-80, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep only physical-product stores with real SKU operations and prep for the ads check.\nconst config = $('1. Set APIFY Token & Store List').first().json;\nconst stores = $input.all().map((item) => item.json);\n\nconst qualified = stores.filter((s) =>\n  s.isShopify !== false &&\n  s.hasPhysicalProducts === true &&\n  (s.skuCoveragePct ?? 0) > 50,\n);\n\nreturn qualified.map((s) => ({\n  json: {\n    APIFY_TOKEN: config.APIFY_TOKEN,\n    cleanDomain: s.cleanDomain,\n    storeUrl: s.storeUrl,\n    storeTitle: s.storeTitle,\n    appCount: s.appCount,\n    emails: (s.emails ?? []).slice(0, 3).join('; '),\n    products: s.sampledProductsCount,\n  },\n}));"
+      },
+      "id": "c2a0e200-8f2e-4b4a-9c0a-200000000007",
+      "name": "3. Filter Physical-Product Stores",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [200, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/vogatech~google-ads-transparency-api/run-sync-get-dataset-items?token={{ $json.APIFY_TOKEN }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mode: 'domain_ad_check', targets: [$json.cleanDomain], region: 'US', maxTotalResults: 1 }) }}",
+        "options": {}
+      },
+      "id": "c2a0e200-8f2e-4b4a-9c0a-200000000008",
+      "name": "4. Google Ads Transparency Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge store stack with ad activity into one agency-ready table.\nconst ads = $input.all().map((item) => item.json);\nconst stores = $('3. Filter Physical-Product Stores').all().map((item) => item.json);\n\nreturn stores.map((s, i) => {\n  const a = ads[i] ?? {};\n  return {\n    json: {\n      Store: s.storeTitle,\n      Domain: s.cleanDomain,\n      Url: s.storeUrl,\n      AppCount: s.appCount,\n      Products: s.products,\n      Emails: s.emails,\n      RunningAds: a.isRunningGoogleAds === true ? 'yes' : a.isRunningGoogleAds === false ? 'no' : '',\n      AdTier: a.adActivityTier ?? '',\n      EstActiveAds: a.estimatedActiveAdsMax ?? '',\n      Advertiser: a.advertiserName ?? '',\n    },\n  };\n});"
+      },
+      "id": "c2a0e200-8f2e-4b4a-9c0a-200000000009",
+      "name": "5. Build Agency Lead Table",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 220]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Sheet1"
+        },
+        "options": {}
+      },
+      "id": "c2a0e200-8f2e-4b4a-9c0a-200000000010",
+      "name": "6. Google Sheets - Append",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1040, 220]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "1. Set APIFY Token & Store List", "type": "main", "index": 0 }]]
+    },
+    "1. Set APIFY Token & Store List": {
+      "main": [[{ "node": "2. Shopify Store Tech Enricher", "type": "main", "index": 0 }]]
+    },
+    "2. Shopify Store Tech Enricher": {
+      "main": [[{ "node": "3. Filter Physical-Product Stores", "type": "main", "index": 0 }]]
+    },
+    "3. Filter Physical-Product Stores": {
+      "main": [[{ "node": "4. Google Ads Transparency Check", "type": "main", "index": 0 }]]
+    },
+    "4. Google Ads Transparency Check": {
+      "main": [[{ "node": "5. Build Agency Lead Table", "type": "main", "index": 0 }]]
+    },
+    "5. Build Agency Lead Table": {
+      "main": [[{ "node": "6. Google Sheets - Append", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {}
+}
